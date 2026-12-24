@@ -63,13 +63,13 @@ const Pagination = ({transportListAll, setTransportList}) => {
         return (
             <>
                 <tbody>
-                {currentItems}
+                {pagesCount ? currentItems : <tr><td colSpan={4}>Нет данных</td></tr>}
                 </tbody>
-                <tr>
-                    <td className={'pagination'} colspan={"4"}>
+                <tfoot><tr>
+                    <td className={'pagination'} colSpan={4}>
                         <div className={'paginationBlock'}>
                             <div className={'paginationBlockBtn'}>
-                                <button onClick={prevPage} disabled={currentPage == pages[0] ? true : false}>PREV</button>
+                                <button onClick={prevPage} disabled={currentPage <= 1}>PREV</button>
                             </div>
                             <div>
                                 <ul className={'pageNumbers'}>
@@ -80,12 +80,12 @@ const Pagination = ({transportListAll, setTransportList}) => {
                             </div>
                             <div className={'paginationBlockBtn'}>
                                 <button onClick={nextPage}
-                                        disabled={currentPage == pages[pages.length - 1] ? true : false}>NEXT
+                                        disabled={currentPage >= pagesCount}>NEXT
                                 </button>
                             </div>
                         </div>
                     </td>
-                </tr>
+                </tr></tfoot>
             </>
 
         );
