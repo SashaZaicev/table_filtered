@@ -17,22 +17,18 @@ import Pagination from "./Pagination";
 
 const Table = () => {
         const [transportList, setTransportList] = useState([])
+        const [failed, setFailed] = useState(false)
         const [column, setColumn] = useState('')
         const [condition, setCondition] = useState('')
         const [searchName, setSearchName] = useState('')
 
         useEffect(() => {
-            axios.get('http://localhost:3001/api/get')
+            axios.get((import.meta.env.VITE_API_ORIGIN || 'http://127.0.0.1:3001') + '/api/get')
                 .then((response) => {
                     setTransportList(response.data)
-                    console.log(response)
-                })
+                }).catch(() => setFailed(true))
         }, [])
-        const firstObj = transportList.length ? transportList[0] : {};
-        const tableHeader = Object.keys(firstObj).map((header, i) => {
-            return <th key={header + i}>{header}</th>
-        })
-        tableHeader.shift(1)
+        const tableHeader = ['date', 'name', 'quantity', 'distance'].map(header => <th key={header}>{header}</th>)
 
         const filteredTransportList = transportList.filter(n => {
             return (
@@ -102,6 +98,7 @@ const Table = () => {
                 </div>
                 Search: {column}: {condition}: {searchName}
                 <div className="tableBlock">
+                    {failed && <p role="alert">Нет подключения к серверу</p>}
                     <table>
                         <thead>
                         <tr>
