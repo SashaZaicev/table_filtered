@@ -22,7 +22,7 @@ const Table = () => {
         const [searchName, setSearchName] = useState('')
 
         useEffect(() => {
-            axios.get('http://localhost:3001/api/get')
+            axios.get((import.meta.env.VITE_API_ORIGIN || 'http://127.0.0.1:3001') + '/api/get')
                 .then((response) => {
                     setTransportList(response.data)
                     console.log(response)
