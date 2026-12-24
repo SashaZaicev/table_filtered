@@ -1,28 +1,31 @@
 const express = require('express')
 const app = express()
-const bodyParser = require('body-parser')
+const {rateLimit} = require('express-rate-limit')
 const cors = require('cors')
 const mysql = require('mysql')
 
 const db = mysql.createPool({
-    host: "localhost",
-    user: "root",
-    password: "password",
+    host: process.env.DB_HOST || 'localhost',
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD,
     database: "filteredtable",
 });
 
 app.use(cors())
 app.use(express.json())
-app.use(bodyParser.urlencoded({extended: true}))
+app.use(express.urlencoded({extended: true}))
 
-app.get('/api/get', (req, res) => {
+const limitReads = rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false })
+app.get('/api/get', limitReads, (req, res) => {
     const sqlSelect = "SELECT * FROM transport";
     db.query(sqlSelect, (err, result) => {
+        if (err) return res.sendStatus(500)
         res.send(result)
         // console.log(result)
     });
 })
 
-app.listen(3001, () => {
+module.exports = {app, db}
+if (require.main === module) app.listen(3001, () => {
     console.log('running on port 3001')
 });
